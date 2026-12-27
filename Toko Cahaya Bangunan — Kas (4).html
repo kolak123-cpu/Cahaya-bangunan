@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toko Cahaya Bangunan — Kas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    --bg: #14171A;
+    --panel: #1D2226;
+    --panel-raised: #232922;
+    --border: #2C3238;
+    --text: #ECE8E0;
+    --text-muted: #9AA1A6;
+    --text-faint: #6C7378;
+    --accent: #E08A2E;
+    --accent-dim: #4A3A24;
+    --steel: #4E8598;
+    --steel-dim: #21323A;
+    --good: #6FA05C;
+    --good-dim: #24301F;
+    --bad: #C4574C;
+    --bad-dim: #34211E;
+    --radius: 3px;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+  body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-feature-settings: 'tnum' 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.01em; }
+  button { font-family: inherit; }
+  input, select, textarea { font-family: inherit; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  #app { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+
+  .topbar { padding: 18px 18px 14px; border-bottom: 1px solid var(--border); background: var(--panel); padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+  .topbar .brand { font-size: 13px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; }
+  .topbar .brand strong { color: var(--accent); }
+  .topbar h1 { font-size: 20px; margin: 2px 0 0; font-weight: 600; }
+
+  .layout { flex: 1; display: flex; min-height: 0; }
+  main { flex: 1; overflow-y: auto; padding: 16px 16px 96px; max-width: 780px; margin: 0 auto; width: 100%; }
+
+  nav.sidebar { display: none; }
+  nav.tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--panel); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 20; }
+  nav.tabbar button { flex: 1; background: none; border: none; color: var(--text-faint); padding: 10px 4px 8px; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; border-top: 2px solid transparent; }
+  nav.tabbar button svg { width: 20px; height: 20px; }
+  nav.tabbar button.active { color: var(--accent); border-top-color: var(--accent); }
+
+  .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-faint); margin: 22px 0 10px; }
+  .section-title:first-child { margin-top: 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .hero-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 18px 18px 16px; }
+  .hero-card .label { font-size: 12px; color: var(--text-muted); }
+  .hero-card .value { font-size: 34px; font-weight: 700; margin-top: 4px; }
+  .hero-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .hero-row .mini { background: var(--panel-raised); border-radius: var(--radius); padding: 10px 12px; }
+  .hero-row .mini .l { font-size: 11px; color: var(--text-faint); }
+  .hero-row .mini .v { font-size: 17px; font-weight: 600; margin-top: 2px; }
+  .hero-row .mini.wide { grid-column: 1 / -1; }
+
+  .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .qbtn { background: var(--panel-raised); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 12px; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .qbtn:active { background: var(--border); }
+  .qbtn .plus { color: var(--accent); font-size: 16px; }
+  .qbtn.photo { border-color: var(--steel-dim); }
+  .qbtn.photo .plus { color: var(--steel); }
+
+  .list-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; border-bottom: 1px solid var(--border); gap: 10px; cursor: pointer; }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .li-left { min-width: 0; }
+  .list-item .li-name { font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-item .li-sub { font-size: 12px; color: var(--text-faint); margin-top: 2px; }
+  .list-item .li-right { text-align: right; flex-shrink: 0; }
+  .li-amount { font-size: 14.5px; font-weight: 600; }
+  .li-amount.in { color: var(--good); }
+  .li-amount.out { color: var(--bad); }
+  .badge { display: inline-block; font-size: 10.5px; padding: 2px 7px; border-radius: 20px; margin-top: 3px; }
+  .badge.belum { background: var(--bad-dim); color: var(--bad); }
+  .badge.lunas { background: var(--good-dim); color: var(--good); }
+  .badge.overdue { background: var(--bad-dim); color: var(--bad); font-weight: 700; }
+  .badge.soon { background: var(--accent-dim); color: var(--accent); }
+  .badge.due { background: var(--steel-dim); color: var(--steel); }
+
+  .empty { color: var(--text-faint); font-size: 13.5px; padding: 18px 4px; text-align: center; }
+
+  .row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .row-head h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .row-head-actions { display: flex; gap: 8px; }
+  .btn { background: var(--accent); color: #1B1300; border: none; border-radius: var(--radius); padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .btn.secondary { background: var(--panel-raised); color: var(--text); border: 1px solid var(--border); }
+  .btn.steel { background: var(--steel); color: #0E1A1E; }
+  .btn.ghost { background: none; color: var(--steel); border: 1px solid var(--steel-dim); }
+  .btn.danger { background: var(--bad-dim); color: var(--bad); border: 1px solid var(--bad); }
+  .btn:disabled { opacity: 0.5; cursor: default; }
+
+  .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-chip { background: var(--panel-raised); border: 1px solid var(--border); color: var(--text-muted); border-radius: 20px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; }
+  .filter-chip.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+  .overlay.hidden { display: none; }
+  .modal { background: var(--panel); border-top: 1px solid var(--border); border-radius: 12px 12px 0 0; width: 100%; max-width: 560px; padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 16px; font-size: 17px; }
+  .field { margin-bottom: 13px; }
+  .field label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea { width: 100%; background: var(--panel-raised); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 10px 11px; font-size: 14.5px; }
+  .field textarea { resize: vertical; min-height: 54px; }
+  .toggle-row { display: flex; gap: 8px; }
+  .toggle-opt { flex: 1; text-align: center; padding: 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel-raised); color: var(--text-muted); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  .toggle-opt.sel-in.active { background: var(--good-dim); color: var(--good); border-color: var(--good); }
+  .toggle-opt.sel-out.active { background: var(--bad-dim); color: var(--bad); border-color: var(--bad); }
+  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-actions .btn { flex: 1; }
+  .modal-close { background: none; border: none; color: var(--text-faint); float: right; font-size: 20px; cursor: pointer; line-height: 1; }
+  .checkline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); margin-top: 10px; }
+
+  .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); background: var(--panel-raised); border: 1px solid var(--border); color: var(--text); padding: 9px 16px; border-radius: 20px; font-size: 13px; z-index: 60; opacity: 0; transition: opacity 0.2s; pointer-events: none; max-width: 86vw; text-align: center; }
+  .toast.show { opacity: 1; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .stat-grid .card { padding: 14px; }
+  .stat-grid .l { font-size: 11.5px; color: var(--text-faint); }
+  .stat-grid .v { font-size: 20px; font-weight: 700; margin-top: 3px; }
+
+  .cat-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .cat-row:last-child { border-bottom: none; }
+
+  .loading-line { color: var(--text-faint); font-size: 13px; padding: 20px 4px; text-align: center; }
+  .spinner-block { text-align: center; padding: 30px 10px; color: var(--text-muted); font-size: 14px; }
+  .spinner-dot { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--accent); margin: 0 auto 14px; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .foto-item { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; background: var(--panel-raised); }
+  .foto-item .fi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .foto-item .fi-check { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-muted); }
+  .foto-item .fi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .foto-item .fi-grid input { width: 100%; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 8px 9px; font-size: 13.5px; }
+  .foto-item .fi-ket { width: 100%; margin-top: 8px; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 8px 9px; font-size: 13.5px; }
+  .foto-item .toggle-row { margin-bottom: 8px; }
+  .foto-item .toggle-opt { padding: 7px; font-size: 12.5px; }
+
+  @media (min-width: 860px) {
+    .layout { max-width: 1040px; margin: 0 auto; width: 100%; }
+    nav.tabbar { display: none; }
+    nav.sidebar { display: flex; flex-direction: column; width: 210px; flex-shrink: 0; border-right: 1px solid var(--border); padding: 18px 10px; gap: 2px; }
+    nav.sidebar button { display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: none; color: var(--text-muted); padding: 10px 12px; border-radius: var(--radius); font-size: 14px; cursor: pointer; }
+    nav.sidebar button.active { background: var(--panel-raised); color: var(--accent); }
+    nav.sidebar button svg { width: 17px; height: 17px; flex-shrink: 0; }
+    main { padding: 24px 28px 60px; max-width: none; }
+    .hero-row { grid-template-columns: repeat(3, 1fr); }
+    .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">Toko <strong>Cahaya Bangunan</strong> · Makassar</div>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+  <div class="layout">
+    <nav class="sidebar" id="sidebarNav"></nav>
+    <main id="main"><div class="loading-line">Memuat data…</div></main>
+  </div>
+  <nav class="tabbar" id="tabbarNav"></nav>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="modal" id="modalBody"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+
+<script>
+(function () {
+  "use strict";
+
+  function rupiah(n) { n = Number(n) || 0; return "Rp" + Math.round(n).toLocaleString("id-ID"); }
+  function todayISO() { var d = new Date(); var m = String(d.getMonth() + 1).padStart(2, "0"); var day = String(d.getDate()).padStart(2, "0"); return d.getFullYear() + "-" + m + "-" + day; }
+  function fmtDate(iso) { if (!iso) return "-"; var d = new Date(iso + "T00:00:00"); return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }); }
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  function escapeHtml(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function showToast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(showToast._h);
+    showToast._h = setTimeout(function () { t.classList.remove("show"); }, 2600);
+  }
+
+  var ICONS = {
+    dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+    kas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.4"/></svg>',
+    piutang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3l4 4-4 4"/><path d="M7 21l-4-4 4-4"/><path d="M21 7H9a4 4 0 00-4 4"/><path d="M3 17h12a4 4 0 004-4"/></svg>',
+    laporan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>'
+  };
+
+  var TABS = [
+    { id: "dashboard", label: "Dashboard" },
+    { id: "kas", label: "Kas" },
+    { id: "piutang", label: "Piutang/Hutang" },
+    { id: "laporan", label: "Laporan" }
+  ];
+
+  var KATEGORI_KAS_MASUK = ["Penjualan", "Piutang Diterima", "Modal/Lainnya"];
+  var KATEGORI_KAS_KELUAR = ["Pembelian Stok", "Operasional", "Gaji", "Transport", "Lainnya"];
+
+  var state = {
+    tab: "dashboard",
+    transaksi: [],
+    piutang: [],
+    hutang: [],
+    piutangView: "piutang",
+    dbReady: false,
+    dbAvailable: null,
+    kasFilter: "semua",
+    fotoReview: []
+  };
+
+  var dbNS = null;
+  var sampleNS = null;
+  var sampleInitPromise = null;
+
+  var LOCAL_KEY = "tcb_local_store_v1";
+  function localLoad() { try { var raw = localStorage.getItem(LOCAL_KEY); return raw ? JSON.parse(raw) : { transaksi: [], piutang: [], hutang: [] }; } catch (e) { return { transaksi: [], piutang: [], hutang: [] }; } }
+  function localSave(data) { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function initDb() {
+    if (!window.claude || typeof window.claude.use !== "function") { state.dbAvailable = false; loadAllLocal(); return; }
+    window.claude.use("db").then(function (ns) {
+      if (!ns) { state.dbAvailable = false; loadAllLocal(); return; }
+      dbNS = ns; state.dbAvailable = true; loadAllRemote();
+    }).catch(function () { state.dbAvailable = false; loadAllLocal(); });
+    setTimeout(function () { if (state.dbAvailable === null) { state.dbAvailable = false; loadAllLocal(); } }, 4000);
+  }
+
+  function loadAllLocal() {
+    var d = localLoad();
+    state.transaksi = d.transaksi || [];
+    state.piutang = d.piutang || [];
+    state.hutang = d.hutang || [];
+    state.dbReady = true; render();
+  }
+
+  function loadAllRemote() {
+    Promise.all([
+      dbNS.collection("transaksi").orderBy("tanggal", "desc").limit(500).get(),
+      dbNS.collection("piutang").orderBy("createdAt", "desc").get(),
+      dbNS.collection("hutang").orderBy("createdAt", "desc").get()
+    ]).then(function (res) {
+      state.transaksi = res[0].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      state.piutang = res[1].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      state.hutang = res[2].docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+      state.dbReady = true; render();
+    }).catch(function (err) {
+      console.error("db load error", err);
+      showToast("Gagal memuat data, coba muat ulang.");
+      state.dbReady = true; render();
+    });
+  }
+
+  function persistLocalAfterChange() { localSave({ transaksi: state.transaksi, piutang: state.piutang, hutang: state.hutang }); }
+
+  function addDoc(col, data) {
+    data.createdAt = new Date().toISOString();
+    if (state.dbAvailable) {
+      return dbNS.collection(col).add(data).then(function (ref) {
+        var obj = Object.assign({ id: ref.id }, data);
+        state[col].unshift(obj);
+        return obj;
+      });
+    } else {
+      var obj = Object.assign({ id: uid() }, data);
+      state[col].unshift(obj); persistLocalAfterChange();
+      return Promise.resolve(obj);
+    }
+  }
+  function updateDoc(col, id, patch) {
+    if (state.dbAvailable) {
+      return dbNS.collection(col).doc(id).update(patch).then(function () {
+        var i = state[col].findIndex(function (x) { return x.id === id; });
+        if (i > -1) Object.assign(state[col][i], patch);
+      });
+    } else {
+      var i = state[col].findIndex(function (x) { return x.id === id; });
+      if (i > -1) Object.assign(state[col][i], patch);
+      persistLocalAfterChange();
+      return Promise.resolve();
+    }
+  }
+  function deleteDoc(col, id) {
+    if (state.dbAvailable) {
+      return dbNS.collection(col).doc(id).delete().then(function () { state[col] = state[col].filter(function (x) { return x.id !== id; }); });
+    } else {
+      state[col] = state[col].filter(function (x) { return x.id !== id; });
+      persistLocalAfterChange();
+      return Promise.resolve();
+    }
+  }
+
+  function transaksiHariIni() { var t = todayISO(); return state.transaksi.filter(function (x) { return x.tanggal === t; }); }
+  function kasHariIni() {
+    var list = transaksiHariIni();
+    var masuk = list.filter(function (x) { return x.tipe === "masuk"; }).reduce(function (s, x) { return s + Number(x.jumlah || 0); }, 0);
+    var keluar = list.filter(function (x) { return x.tipe === "keluar"; }).reduce(function (s, x) { return s + Number(x.jumlah || 0); }, 0);
+    return { masuk: masuk, keluar: keluar, net: masuk - keluar };
+  }
+  function saldoBerjalan() { return state.transaksi.reduce(function (s, x) { return s + (x.tipe === "masuk" ? Number(x.jumlah || 0) : -Number(x.jumlah || 0)); }, 0); }
+  function piutangOutstanding() { return state.piutang.filter(function (p) { return p.status !== "lunas"; }); }
+  function totalPiutangOutstanding() { return piutangOutstanding().reduce(function (s, p) { return s + Number(p.jumlah || 0); }, 0); }
+  function hutangOutstanding() { return state.hutang.filter(function (h) { return h.status !== "lunas"; }); }
+  function totalHutangOutstanding() { return hutangOutstanding().reduce(function (s, h) { return s + Number(h.jumlah || 0); }, 0); }
+  function dueInfo(item) {
+    if (!item || item.status === "lunas" || !item.jatuhTempo) return null;
+    var today = new Date(todayISO() + "T00:00:00");
+    var due = new Date(item.jatuhTempo + "T00:00:00");
+    var diff = Math.round((due - today) / 86400000);
+    if (diff < 0) return { cls: "overdue", text: "Terlambat " + (-diff) + " hari" };
+    if (diff === 0) return { cls: "soon", text: "Jatuh tempo hari ini" };
+    if (diff <= 3) return { cls: "soon", text: "H-" + diff + " jatuh tempo" };
+    return { cls: "due", text: "Tempo " + fmtDate(item.jatuhTempo) };
+  }
+  function overdueCount(list) { return list.filter(function (x) { var d = dueInfo(x); return d && d.cls === "overdue"; }).length; }
+
+  function renderNav() {
+    var sidebar = document.getElementById("sidebarNav");
+    var tabbar = document.getElementById("tabbarNav");
+    sidebar.innerHTML = ""; tabbar.innerHTML = "";
+    TABS.forEach(function (t) {
+      var isActive = state.tab === t.id;
+      var sBtn = document.createElement("button");
+      sBtn.className = isActive ? "active" : "";
+      sBtn.innerHTML = ICONS[t.id] + "<span>" + t.label + "</span>";
+      sBtn.onclick = function () { setTab(t.id); };
+      sidebar.appendChild(sBtn);
+      var tBtn = document.createElement("button");
+      tBtn.className = isActive ? "active" : "";
+      tBtn.innerHTML = ICONS[t.id] + "<span>" + t.label + "</span>";
+      tBtn.onclick = function () { setTab(t.id); };
+      tabbar.appendChild(tBtn);
+    });
+  }
+  function setTab(id) {
+    state.tab = id;
+    document.getElementById("pageTitle").textContent = TABS.find(function (t) { return t.id === id; }).label;
+    render();
+  }
+
+  function render() {
+    renderNav();
+    var main = document.getElementById("main");
+    if (!state.dbReady) { main.innerHTML = '<div class="loading-line">Memuat data…</div>'; return; }
+    if (state.tab === "dashboard") main.innerHTML = pageDashboard();
+    else if (state.tab === "kas") main.innerHTML = pageKas();
+    else if (state.tab === "piutang") main.innerHTML = pagePiutang();
+    else if (state.tab === "laporan") main.innerHTML = pageLaporan();
+    bindPageEvents();
+  }
+
+  function pageDashboard() {
+    var k = kasHariIni();
+    var recent = state.transaksi.slice(0, 6);
+    var html = "";
+    html += '<div class="hero-card">';
+    html += '<div class="label">Kas Bersih Hari Ini</div>';
+    html += '<div class="value" style="color:' + (k.net >= 0 ? "var(--good)" : "var(--bad)") + '">' + (k.net >= 0 ? "" : "-") + rupiah(Math.abs(k.net)) + '</div>';
+    html += '<div class="hero-row">';
+    html += '<div class="mini"><div class="l">Masuk</div><div class="v" style="color:var(--good)">' + rupiah(k.masuk) + '</div></div>';
+    html += '<div class="mini"><div class="l">Keluar</div><div class="v" style="color:var(--bad)">' + rupiah(k.keluar) + '</div></div>';
+    html += '<div class="mini"><div class="l">Saldo Total</div><div class="v">' + rupiah(saldoBerjalan()) + '</div></div>';
+    html += '</div></div>';
+
+    html += '<div class="quick-actions">';
+    html += '<button class="qbtn" data-open="txn"><span class="plus">+</span> Catat Manual</button>';
+    html += '<button class="qbtn photo" id="dashPhotoBtn"><span class="plus">📷</span> Dari Foto Catatan</button>';
+    html += '</div>';
+
+    html += '<div class="section-title">Transaksi Terbaru</div><div class="card">';
+    if (recent.length === 0) html += '<div class="empty">Belum ada transaksi.</div>';
+    else recent.forEach(function (t) { html += transaksiRow(t); });
+    html += '</div>';
+
+    if (piutangOutstanding().length > 0 || hutangOutstanding().length > 0) {
+      var pOver = overdueCount(piutangOutstanding()), hOver = overdueCount(hutangOutstanding());
+      html += '<div class="section-title">Piutang &amp; Hutang</div><div class="card">' +
+        '<div class="list-item" data-gotab="piutang"><div class="li-left"><div class="li-name">Piutang (tagihan ke pelanggan)</div><div class="li-sub">' + piutangOutstanding().length + ' nota belum lunas' + (pOver ? ' · <span style="color:var(--bad)">' + pOver + ' terlambat</span>' : '') + '</div></div>' +
+        '<div class="li-right"><div class="li-amount in">' + rupiah(totalPiutangOutstanding()) + '</div></div></div>' +
+        '<div class="list-item" data-gotab="hutang"><div class="li-left"><div class="li-name">Hutang (saya ke supplier)</div><div class="li-sub">' + hutangOutstanding().length + ' nota belum lunas' + (hOver ? ' · <span style="color:var(--bad)">' + hOver + ' terlambat</span>' : '') + '</div></div>' +
+        '<div class="li-right"><div class="li-amount out">' + rupiah(totalHutangOutstanding()) + '</div></div></div></div>';
+    }
+    return html;
+  }
+
+  function transaksiRow(t) {
+    var isIn = t.tipe === "masuk";
+    return '<div class="list-item" data-edit-txn="' + t.id + '">' +
+      '<div class="li-left"><div class="li-name">' + escapeHtml(t.kategori || "") + '</div><div class="li-sub">' + fmtDate(t.tanggal) + (t.keterangan ? " · " + escapeHtml(t.keterangan) : "") + (t.dariFoto ? " · 📷 dari foto" : "") + '</div></div>' +
+      '<div class="li-right"><div class="li-amount ' + (isIn ? "in" : "out") + '">' + (isIn ? "+" : "-") + rupiah(t.jumlah) + '</div></div>' +
+      '</div>';
+  }
+
+  function pageKas() {
+    var list = state.transaksi.filter(function (t) {
+      if (state.kasFilter === "masuk") return t.tipe === "masuk";
+      if (state.kasFilter === "keluar") return t.tipe === "keluar";
+      return true;
+    });
+    var html = "";
+    html += '<div class="row-head"><h2>Riwayat Kas</h2><div class="row-head-actions">' +
+      '<button class="btn steel" id="kasPhotoBtn">📷 Dari Foto</button>' +
+      '<button class="btn" data-open="txn">+ Catat</button></div></div>';
+    html += '<div class="filter-row">';
+    [["semua", "Semua"], ["masuk", "Masuk"], ["keluar", "Keluar"]].forEach(function (f) {
+      html += '<div class="filter-chip ' + (state.kasFilter === f[0] ? "active" : "") + '" data-kasfilter="' + f[0] + '">' + f[1] + '</div>';
+    });
+    html += '</div>';
+    html += '<div class="card">';
+    if (list.length === 0) html += '<div class="empty">Belum ada transaksi. Catat manual atau foto catatan kas harian kamu.</div>';
+    else list.forEach(function (t) { html += transaksiRow(t); });
+    html += '</div>';
+    return html;
+  }
+
+  function pagePiutang() {
+    var isH = state.piutangView === "hutang";
+    var all = isH ? state.hutang : state.piutang;
+    var list = all.slice().sort(function (a, b) {
+      var al = a.status === "lunas" ? 1 : 0, bl = b.status === "lunas" ? 1 : 0;
+      if (al !== bl) return al - bl;
+      return (a.jatuhTempo || "9999-12-31").localeCompare(b.jatuhTempo || "9999-12-31");
+    });
+    var out = all.filter(function (x) { return x.status !== "lunas"; });
+    var total = out.reduce(function (s, x) { return s + Number(x.jumlah || 0); }, 0);
+    var over = overdueCount(out);
+    var html = "";
+    html += '<div class="filter-row">' +
+      '<div class="filter-chip ' + (!isH ? "active" : "") + '" data-pview="piutang">Piutang (pelanggan)</div>' +
+      '<div class="filter-chip ' + (isH ? "active" : "") + '" data-pview="hutang">Hutang (ke supplier)</div></div>';
+    html += '<div class="row-head"><h2>' + (isH ? "Hutang Saya" : "Piutang Nota Saya") + '</h2><button class="btn" data-open="' + (isH ? "hutang" : "piutang") + '">+ Tambah</button></div>';
+    html += '<div class="stat-grid" style="grid-template-columns:1fr 1fr">';
+    html += '<div class="card"><div class="l">Belum Lunas (' + out.length + ' nota)</div><div class="v" style="color:' + (isH ? "var(--bad)" : "var(--good)") + '">' + rupiah(total) + '</div></div>';
+    html += '<div class="card"><div class="l">Lewat Jatuh Tempo</div><div class="v" style="color:' + (over ? "var(--bad)" : "var(--text)") + '">' + over + ' nota</div></div>';
+    html += '</div><div class="card">';
+    if (list.length === 0) html += '<div class="empty">' + (isH ? "Belum ada catatan hutang." : "Belum ada catatan piutang.") + '</div>';
+    else list.forEach(function (p) {
+      var di = dueInfo(p);
+      var badge = p.status === "lunas" ? '<span class="badge lunas">Lunas</span>' : (di ? '<span class="badge ' + di.cls + '">' + di.text + '</span>' : '<span class="badge belum">Belum Lunas</span>');
+      html += '<div class="list-item" data-edit-' + (isH ? "hutang" : "piutang") + '="' + p.id + '">' +
+        '<div class="li-left"><div class="li-name">' + escapeHtml(p.nama) + (p.noNota ? ' · Nota ' + escapeHtml(p.noNota) : '') + '</div><div class="li-sub">' + fmtDate(p.tanggal) + (p.keterangan ? " · " + escapeHtml(p.keterangan) : "") + '</div></div>' +
+        '<div class="li-right"><div class="li-amount ' + (isH ? "out" : "in") + '">' + rupiah(p.jumlah) + '</div>' + badge + '</div></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function pageLaporan() {
+    var byCatIn = {}, byCatOut = {};
+    state.transaksi.forEach(function (t) {
+      var target = t.tipe === "masuk" ? byCatIn : byCatOut;
+      var k = t.kategori || "Lainnya";
+      target[k] = (target[k] || 0) + Number(t.jumlah || 0);
+    });
+    var totalIn = state.transaksi.filter(function (t) { return t.tipe === "masuk"; }).reduce(function (s, t) { return s + Number(t.jumlah || 0); }, 0);
+    var totalOut = state.transaksi.filter(function (t) { return t.tipe === "keluar"; }).reduce(function (s, t) { return s + Number(t.jumlah || 0); }, 0);
+    var html = "";
+    html += '<div class="stat-grid">';
+    html += '<div class="card"><div class="l">Total Masuk</div><div class="v" style="color:var(--good)">' + rupiah(totalIn) + '</div></div>';
+    html += '<div class="card"><div class="l">Total Keluar</div><div class="v" style="color:var(--bad)">' + rupiah(totalOut) + '</div></div>';
+    html += '<div class="card"><div class="l">Laba Kas Kotor</div><div class="v">' + rupiah(totalIn - totalOut) + '</div></div>';
+    html += '</div>';
+
+    html += '<div class="section-title">Kas Masuk per Kategori</div><div class="card">';
+    var inKeys = Object.keys(byCatIn);
+    if (inKeys.length === 0) html += '<div class="empty">Belum ada data.</div>';
+    else inKeys.sort(function (a, b) { return byCatIn[b] - byCatIn[a]; }).forEach(function (k) { html += '<div class="cat-row"><span>' + escapeHtml(k) + '</span><strong>' + rupiah(byCatIn[k]) + '</strong></div>'; });
+    html += '</div>';
+
+    html += '<div class="section-title">Kas Keluar per Kategori</div><div class="card">';
+    var outKeys = Object.keys(byCatOut);
+    if (outKeys.length === 0) html += '<div class="empty">Belum ada data.</div>';
+    else outKeys.sort(function (a, b) { return byCatOut[b] - byCatOut[a]; }).forEach(function (k) { html += '<div class="cat-row"><span>' + escapeHtml(k) + '</span><strong>' + rupiah(byCatOut[k]) + '</strong></div>'; });
+    html += '</div>';
+
+    html += '<div class="section-title">Catatan</div><div class="card"><div class="empty" style="text-align:left">Laba di sini dihitung dari selisih kas masuk dan keluar (kas kotor), belum memperhitungkan biaya operasional tetap secara rinci.</div></div>';
+    return html;
+  }
+
+  function bindPageEvents() {
+    var main = document.getElementById("main");
+    main.querySelectorAll("[data-open]").forEach(function (el) { el.onclick = function () { openModal(el.getAttribute("data-open")); }; });
+    main.querySelectorAll("[data-edit-txn]").forEach(function (el) { el.onclick = function () { openModal("txn", el.getAttribute("data-edit-txn")); }; });
+    main.querySelectorAll("[data-edit-piutang]").forEach(function (el) { el.onclick = function () { openModal("piutang", el.getAttribute("data-edit-piutang")); }; });
+    main.querySelectorAll("[data-edit-hutang]").forEach(function (el) { el.onclick = function () { openModal("hutang", el.getAttribute("data-edit-hutang")); }; });
+    main.querySelectorAll("[data-pview]").forEach(function (el) { el.onclick = function () { state.piutangView = el.getAttribute("data-pview"); render(); }; });
+    main.querySelectorAll("[data-gotab]").forEach(function (el) { el.onclick = function () { state.piutangView = el.getAttribute("data-gotab"); setTab("piutang"); }; });
+    main.querySelectorAll("[data-kasfilter]").forEach(function (el) { el.onclick = function () { state.kasFilter = el.getAttribute("data-kasfilter"); render(); }; });
+    var dpb = document.getElementById("dashPhotoBtn");
+    if (dpb) dpb.onclick = triggerPhotoImport;
+    var kpb = document.getElementById("kasPhotoBtn");
+    if (kpb) kpb.onclick = triggerPhotoImport;
+  }
+
+  // ---------------- Modals: transaksi & piutang ----------------
+  function closeModal() { document.getElementById("overlay").classList.add("hidden"); document.getElementById("modalBody").innerHTML = ""; }
+  function openModal(type, id) {
+    var overlay = document.getElementById("overlay");
+    var body = document.getElementById("modalBody");
+    overlay.classList.remove("hidden");
+    if (type === "txn") body.innerHTML = modalTxn(id);
+    else if (type === "piutang") body.innerHTML = modalPiutang(id);
+    else if (type === "hutang") body.innerHTML = modalHutang(id);
+    else if (type === "processing") body.innerHTML = modalProcessing();
+    else if (type === "fotoreview") body.innerHTML = modalFotoReview();
+    overlay.onclick = function (e) { if (e.target === overlay) closeModal(); };
+    bindModalEvents(type, id);
+  }
+
+  function modalProcessing() {
+    return '<div class="spinner-block"><div class="spinner-dot"></div>Membaca foto catatan kas kamu…<br>Ini bisa sampai sekitar satu menit.</div>';
+  }
+
+  function modalTxn(id) {
+    var t = id ? state.transaksi.find(function (x) { return x.id === id; }) : null;
+    var tipe = t ? t.tipe : "keluar";
+    var katListIn = KATEGORI_KAS_MASUK.map(function (k) { return '<option ' + (t && t.kategori === k ? "selected" : "") + '>' + k + '</option>'; }).join("");
+    var katListOut = KATEGORI_KAS_KELUAR.map(function (k) { return '<option ' + (t && t.kategori === k ? "selected" : "") + '>' + k + '</option>'; }).join("");
+    return '' +
+      '<button class="modal-close" data-close>&times;</button>' +
+      '<h3>' + (t ? "Edit Transaksi" : "Catat Transaksi Kas") + '</h3>' +
+      '<div class="field"><label>Jenis</label><div class="toggle-row">' +
+      '<div class="toggle-opt sel-in ' + (tipe === "masuk" ? "active" : "") + '" data-tipe="masuk">Kas Masuk</div>' +
+      '<div class="toggle-opt sel-out ' + (tipe === "keluar" ? "active" : "") + '" data-tipe="keluar">Kas Keluar</div></div></div>' +
+      '<div class="field"><label>Tanggal</label><input id="f_tanggal" type="date" value="' + (t ? t.tanggal : todayISO()) + '"></div>' +
+      '<div class="field"><label>Kategori</label><select id="f_katmasuk" style="' + (tipe === "masuk" ? "" : "display:none") + '">' + katListIn + '</select>' +
+      '<select id="f_katkeluar" style="' + (tipe === "keluar" ? "" : "display:none") + '">' + katListOut + '</select></div>' +
+      '<div class="field"><label>Jumlah (Rp)</label><input id="f_jumlah" type="number" value="' + (t ? t.jumlah : "") + '" placeholder="0"></div>' +
+      '<div class="field"><label>Keterangan (opsional)</label><textarea id="f_ket" placeholder="Catatan tambahan…">' + (t ? escapeHtml(t.keterangan || "") : "") + '</textarea></div>' +
+      '<div class="modal-actions">' + (t ? '<button class="btn danger" id="btnDelete">Hapus</button>' : "") + '<button class="btn" id="btnSave">Simpan</button></div>';
+  }
+
+  function modalPiutang(id) {
+    var p = id ? state.piutang.find(function (x) { return x.id === id; }) : null;
+    var lunas = p && p.status === "lunas";
+    return '' +
+      '<button class="modal-close" data-close>&times;</button>' +
+      '<h3>' + (p ? "Edit Piutang" : "Tambah Piutang") + '</h3>' +
+      '<div class="field"><label>Nama Kontraktor/Pelanggan</label><input id="f_nama" value="' + (p ? escapeHtml(p.nama) : "") + '" placeholder="Nama"></div>' +
+      '<div class="field"><label>No. Nota (opsional)</label><input id="f_nota" value="' + (p ? escapeHtml(p.noNota || "") : "") + '" placeholder="Contoh: INV-0123"></div>' +
+      '<div class="field"><label>Tanggal Nota</label><input id="f_tanggal" type="date" value="' + (p ? p.tanggal : todayISO()) + '"></div>' +
+      '<div class="field"><label>Tanggal Jatuh Tempo</label><input id="f_tempo" type="date" value="' + (p ? (p.jatuhTempo || "") : "") + '"></div>' +
+      '<div class="field"><label>Jumlah (Rp)</label><input id="f_jumlah" type="number" value="' + (p ? p.jumlah : "") + '" placeholder="0"></div>' +
+      '<div class="field"><label>Keterangan (opsional)</label><textarea id="f_ket" placeholder="Contoh: Pembelian besi + semen proyek…">' + (p ? escapeHtml(p.keterangan || "") : "") + '</textarea></div>' +
+      '<div class="field"><label>Status</label><div class="toggle-row">' +
+      '<div class="toggle-opt sel-out ' + (!lunas ? "active" : "") + '" data-status="belum">Belum Lunas</div>' +
+      '<div class="toggle-opt sel-in ' + (lunas ? "active" : "") + '" data-status="lunas">Lunas</div></div></div>' +
+      '<div class="checkline" id="lunasCheckWrap" style="' + (lunas ? "display:none" : "") + '">' +
+      '<input type="checkbox" id="f_catatkas"><label for="f_catatkas">Saat ditandai lunas, catat juga sebagai kas masuk</label></div>' +
+      '<div class="modal-actions">' + (p ? '<button class="btn danger" id="btnDelete">Hapus</button>' : "") + '<button class="btn" id="btnSave">Simpan</button></div>';
+  }
+
+  function modalHutang(id) {
+    var h = id ? state.hutang.find(function (x) { return x.id === id; }) : null;
+    var lunas = h && h.status === "lunas";
+    return '' +
+      '<button class="modal-close" data-close>&times;</button>' +
+      '<h3>' + (h ? "Edit Hutang" : "Tambah Hutang ke Supplier") + '</h3>' +
+      '<div class="field"><label>Nama Supplier / Pihak</label><input id="f_nama" value="' + (h ? escapeHtml(h.nama) : "") + '" placeholder="Nama supplier"></div>' +
+      '<div class="field"><label>No. Nota (opsional)</label><input id="f_nota" value="' + (h ? escapeHtml(h.noNota || "") : "") + '" placeholder="Nomor nota dari supplier"></div>' +
+      '<div class="field"><label>Tanggal Nota</label><input id="f_tanggal" type="date" value="' + (h ? h.tanggal : todayISO()) + '"></div>' +
+      '<div class="field"><label>Tanggal Jatuh Tempo</label><input id="f_tempo" type="date" value="' + (h ? (h.jatuhTempo || "") : "") + '"></div>' +
+      '<div class="field"><label>Jumlah (Rp)</label><input id="f_jumlah" type="number" value="' + (h ? h.jumlah : "") + '" placeholder="0"></div>' +
+      '<div class="field"><label>Keterangan (opsional)</label><textarea id="f_ket" placeholder="Contoh: Pembelian semen 100 sak…">' + (h ? escapeHtml(h.keterangan || "") : "") + '</textarea></div>' +
+      '<div class="field"><label>Status</label><div class="toggle-row">' +
+      '<div class="toggle-opt sel-out ' + (!lunas ? "active" : "") + '" data-status="belum">Belum Lunas</div>' +
+      '<div class="toggle-opt sel-in ' + (lunas ? "active" : "") + '" data-status="lunas">Lunas</div></div></div>' +
+      '<div class="checkline" id="lunasCheckWrap" style="' + (lunas ? "display:none" : "") + '">' +
+      '<input type="checkbox" id="f_catatkas"><label for="f_catatkas">Saat ditandai lunas, catat juga sebagai kas keluar</label></div>' +
+      '<div class="modal-actions">' + (h ? '<button class="btn danger" id="btnDelete">Hapus</button>' : "") + '<button class="btn" id="btnSave">Simpan</button></div>';
+  }
+
+  function modalFotoReview() {
+    var html = '<button class="modal-close" data-close>&times;</button>';
+    html += '<h3>Konfirmasi Hasil Baca Foto</h3>';
+    html += '<div class="empty" style="text-align:left;padding:0 0 14px">Periksa dan perbaiki dulu sebelum disimpan — hasil baca AI bisa saja salah, terutama tulisan tangan yang kurang jelas.</div>';
+    if (state.fotoReview.length === 0) {
+      html += '<div class="empty">Tidak ada baris transaksi yang terbaca dari foto ini.</div>';
+    } else {
+      state.fotoReview.forEach(function (it) {
+        html += '<div class="foto-item" data-fid="' + it.id + '">';
+        html += '<div class="fi-top"><label class="fi-check"><input type="checkbox" class="fi-include" ' + (it.include ? "checked" : "") + '> Sertakan</label></div>';
+        html += '<div class="toggle-row">' +
+          '<div class="toggle-opt sel-in fi-tipe ' + (it.tipe === "masuk" ? "active" : "") + '" data-fitipe="masuk">Masuk</div>' +
+          '<div class="toggle-opt sel-out fi-tipe ' + (it.tipe === "keluar" ? "active" : "") + '" data-fitipe="keluar">Keluar</div></div>';
+        html += '<div class="fi-grid"><input type="date" class="fi-tanggal" value="' + it.tanggal + '"><input type="number" class="fi-jumlah" value="' + it.jumlah + '" placeholder="Jumlah"></div>';
+        html += '<input type="text" class="fi-ket" value="' + escapeHtml(it.keterangan) + '" placeholder="Keterangan">';
+        html += '</div>';
+      });
+    }
+    html += '<div class="modal-actions"><button class="btn secondary" data-close>Batal</button><button class="btn" id="btnSaveFoto" ' + (state.fotoReview.length === 0 ? "disabled" : "") + '>Simpan Semua</button></div>';
+    return html;
+  }
+
+  function bindModalEvents(type, id) {
+    var modal = document.getElementById("modalBody");
+    modal.querySelectorAll("[data-close]").forEach(function (el) { el.onclick = closeModal; });
+
+    if (type === "txn") {
+      var curTipe = { v: (id && state.transaksi.find(function (x) { return x.id === id; }) || {}).tipe || "keluar" };
+      modal.querySelectorAll("[data-tipe]").forEach(function (el) {
+        el.onclick = function () {
+          curTipe.v = el.getAttribute("data-tipe");
+          modal.querySelectorAll("[data-tipe]").forEach(function (e2) { e2.classList.toggle("active", e2 === el); });
+          modal.querySelector("#f_katmasuk").style.display = curTipe.v === "masuk" ? "" : "none";
+          modal.querySelector("#f_katkeluar").style.display = curTipe.v === "keluar" ? "" : "none";
+        };
+      });
+      modal.querySelector("#btnSave").onclick = function () {
+        var jumlah = Number(modal.querySelector("#f_jumlah").value);
+        if (!jumlah || jumlah <= 0) { showToast("Isi jumlah yang valid."); return; }
+        var kategori = curTipe.v === "masuk" ? modal.querySelector("#f_katmasuk").value : modal.querySelector("#f_katkeluar").value;
+        var data = { tipe: curTipe.v, tanggal: modal.querySelector("#f_tanggal").value || todayISO(), kategori: kategori, jumlah: jumlah, keterangan: modal.querySelector("#f_ket").value.trim() };
+        var p = id ? updateDoc("transaksi", id, data) : addDoc("transaksi", data);
+        p.then(function () { closeModal(); render(); showToast("Transaksi disimpan."); });
+      };
+      if (id) modal.querySelector("#btnDelete").onclick = function () { deleteDoc("transaksi", id).then(function () { closeModal(); render(); showToast("Transaksi dihapus."); }); };
+    }
+
+    if (type === "piutang") {
+      var curStatus = { v: (id && state.piutang.find(function (x) { return x.id === id; }) || {}).status || "belum" };
+      modal.querySelectorAll("[data-status]").forEach(function (el) {
+        el.onclick = function () {
+          curStatus.v = el.getAttribute("data-status");
+          modal.querySelectorAll("[data-status]").forEach(function (e2) { e2.classList.toggle("active", e2 === el); });
+          var wrap = modal.querySelector("#lunasCheckWrap");
+          if (wrap) wrap.style.display = curStatus.v === "belum" ? "" : "none";
+        };
+      });
+      modal.querySelector("#btnSave").onclick = function () {
+        var nama = modal.querySelector("#f_nama").value.trim();
+        var jumlah = Number(modal.querySelector("#f_jumlah").value);
+        if (!nama || !jumlah) { showToast("Nama dan jumlah wajib diisi."); return; }
+        var prevStatus = (id && state.piutang.find(function (x) { return x.id === id; }) || {}).status;
+        var data = { nama: nama, noNota: modal.querySelector("#f_nota").value.trim(), tanggal: modal.querySelector("#f_tanggal").value || todayISO(), jatuhTempo: modal.querySelector("#f_tempo").value || "", jumlah: jumlah, keterangan: modal.querySelector("#f_ket").value.trim(), status: curStatus.v };
+        var chk = modal.querySelector("#f_catatkas");
+        var shouldRecordCash = chk && chk.checked && curStatus.v === "lunas" && prevStatus !== "lunas";
+        var p = id ? updateDoc("piutang", id, data) : addDoc("piutang", data);
+        p.then(function () {
+          if (shouldRecordCash) return addDoc("transaksi", { tipe: "masuk", tanggal: todayISO(), kategori: "Piutang Diterima", jumlah: jumlah, keterangan: "Pelunasan piutang: " + nama });
+        }).then(function () { closeModal(); render(); showToast("Piutang disimpan."); });
+      };
+      if (id) modal.querySelector("#btnDelete").onclick = function () { deleteDoc("piutang", id).then(function () { closeModal(); render(); showToast("Piutang dihapus."); }); };
+    }
+
+    if (type === "hutang") {
+      var hStatus = { v: (id && state.hutang.find(function (x) { return x.id === id; }) || {}).status || "belum" };
+      modal.querySelectorAll("[data-status]").forEach(function (el) {
+        el.onclick = function () {
+          hStatus.v = el.getAttribute("data-status");
+          modal.querySelectorAll("[data-status]").forEach(function (e2) { e2.classList.toggle("active", e2 === el); });
+          var wrap = modal.querySelector("#lunasCheckWrap");
+          if (wrap) wrap.style.display = hStatus.v === "belum" ? "" : "none";
+        };
+      });
+      modal.querySelector("#btnSave").onclick = function () {
+        var nama = modal.querySelector("#f_nama").value.trim();
+        var jumlah = Number(modal.querySelector("#f_jumlah").value);
+        if (!nama || !jumlah) { showToast("Nama dan jumlah wajib diisi."); return; }
+        var prevStatus = (id && state.hutang.find(function (x) { return x.id === id; }) || {}).status;
+        var data = { nama: nama, noNota: modal.querySelector("#f_nota").value.trim(), tanggal: modal.querySelector("#f_tanggal").value || todayISO(), jatuhTempo: modal.querySelector("#f_tempo").value || "", jumlah: jumlah, keterangan: modal.querySelector("#f_ket").value.trim(), status: hStatus.v };
+        var chk = modal.querySelector("#f_catatkas");
+        var shouldRecordCash = chk && chk.checked && hStatus.v === "lunas" && prevStatus !== "lunas";
+        var p = id ? updateDoc("hutang", id, data) : addDoc("hutang", data);
+        p.then(function () {
+          if (shouldRecordCash) return addDoc("transaksi", { tipe: "keluar", tanggal: todayISO(), kategori: "Pembelian Stok", jumlah: jumlah, keterangan: "Pelunasan hutang: " + nama });
+        }).then(function () { closeModal(); render(); showToast("Hutang disimpan."); });
+      };
+      if (id) modal.querySelector("#btnDelete").onclick = function () { deleteDoc("hutang", id).then(function () { closeModal(); render(); showToast("Hutang dihapus."); }); };
+    }
+
+    if (type === "fotoreview") {
+      modal.querySelectorAll(".fi-tipe").forEach(function (el) {
+        el.onclick = function () {
+          var wrap = el.closest(".foto-item");
+          wrap.querySelectorAll(".fi-tipe").forEach(function (e2) { e2.classList.toggle("active", e2 === el); });
+        };
+      });
+      var saveBtn = modal.querySelector("#btnSaveFoto");
+      if (saveBtn) saveBtn.onclick = function () {
+        var rows = modal.querySelectorAll(".foto-item");
+        var toSave = [];
+        rows.forEach(function (row) {
+          var include = row.querySelector(".fi-include").checked;
+          if (!include) return;
+          var tipeEl = row.querySelector(".fi-tipe.active");
+          var jumlah = Number(row.querySelector(".fi-jumlah").value);
+          if (!jumlah || jumlah <= 0) return;
+          toSave.push({
+            tipe: tipeEl ? tipeEl.getAttribute("data-fitipe") : "keluar",
+            tanggal: row.querySelector(".fi-tanggal").value || todayISO(),
+            jumlah: jumlah,
+            kategori: tipeEl && tipeEl.getAttribute("data-fitipe") === "masuk" ? "Penjualan" : "Lainnya",
+            keterangan: row.querySelector(".fi-ket").value.trim(),
+            dariFoto: true
+          });
+        });
+        if (toSave.length === 0) { showToast("Tidak ada baris yang disertakan."); return; }
+        saveBtn.disabled = true; saveBtn.textContent = "Menyimpan…";
+        var chain = Promise.resolve();
+        toSave.forEach(function (d) { chain = chain.then(function () { return addDoc("transaksi", d); }); });
+        chain.then(function () {
+          closeModal(); render();
+          showToast(toSave.length + " transaksi tersimpan dari foto.");
+        }).catch(function () { showToast("Sebagian data gagal disimpan, coba lagi."); });
+      };
+    }
+  }
+
+  // ---------------- Photo import via sample capability ----------------
+  function getSample() {
+    if (sampleInitPromise) return sampleInitPromise;
+    sampleInitPromise = (window.claude && typeof window.claude.use === "function") ? window.claude.use("sample") : Promise.resolve(null);
+    return sampleInitPromise;
+  }
+
+  var SAMPLE_ERROR_MESSAGES = {
+    not_granted: "Izin membaca foto belum diberikan. Coba lagi dan izinkan saat diminta.",
+    images_unavailable: "Tampilan ini tidak mendukung input foto.",
+    image_rejected: "Foto tidak didukung atau terlalu besar, coba foto lain.",
+    invalid_json: "Tidak bisa membaca catatan dari foto ini, coba foto yang lebih terang dan jelas.",
+    rate_limited: "Terlalu banyak permintaan sekaligus, coba lagi sebentar.",
+    refused: "Permintaan dibatalkan, coba foto lain.",
+    sampling_disabled: "Fitur baca-foto AI tidak tersedia untuk akun ini.",
+    upstream_error: "Terjadi gangguan sementara, coba lagi."
+  };
+
+  function triggerPhotoImport() {
+    var input = document.getElementById("photoInput");
+    input.value = "";
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      handlePhoto(file);
+    };
+    input.click();
+  }
+
+  function handlePhoto(file) {
+    getSample().then(function (sample) {
+      if (!sample) { showToast("Fitur baca foto tidak tersedia di sini."); return; }
+      openModal("processing");
+      var today = todayISO();
+      var prompt = "Kamu membantu owner toko bahan bangunan di Makassar membaca foto catatan kas hariannya yang ditulis tangan dalam Bahasa Indonesia. " +
+        "Foto berisi catatan pemasukan dan/atau pengeluaran kas toko. " +
+        "Baca setiap baris catatan dan balas HANYA dengan JSON array (tanpa teks lain), setiap elemen berbentuk: " +
+        '{"tipe": "masuk" atau "keluar", "jumlah": angka rupiah tanpa titik/koma sebagai number, "keterangan": ringkasan singkat asal catatan, "tanggal": "YYYY-MM-DD"}. ' +
+        "Jika tidak ada tanggal tertulis di foto, gunakan tanggal \"" + today + "\" untuk semua baris. " +
+        "Kata seperti 'jual', 'terima', 'bayar dari', 'DP', 'pelunasan' biasanya pemasukan (masuk); kata seperti 'beli', 'bayar ke', 'gaji', 'transport', 'operasional' biasanya pengeluaran (keluar). " +
+        "Jika tulisan tangan kurang jelas, buat perkiraan terbaik dan tetap sertakan baris itu daripada dilewati. " +
+        "Contoh format balasan: [{\"tipe\":\"masuk\",\"jumlah\":150000,\"keterangan\":\"Jual semen 3 sak\",\"tanggal\":\"" + today + "\"}]";
+      sample.json(prompt, { images: file, modelTier: "default" }).then(function (data) {
+        if (!Array.isArray(data)) throw { code: "invalid_json" };
+        state.fotoReview = data.map(function (it) {
+          return {
+            id: uid(),
+            tipe: it && it.tipe === "masuk" ? "masuk" : "keluar",
+            jumlah: Number(it && it.jumlah) || 0,
+            keterangan: String((it && it.keterangan) || ""),
+            tanggal: (it && /^\d{4}-\d{2}-\d{2}$/.test(it.tanggal)) ? it.tanggal : today,
+            include: true
+          };
+        }).filter(function (it) { return it.jumlah > 0; });
+        openModal("fotoreview");
+      }).catch(function (e) {
+        closeModal();
+        var code = e && e.code;
+        showToast(SAMPLE_ERROR_MESSAGES[code] || "Gagal membaca foto, coba lagi.");
+      });
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () { initDb(); });
+})();
+</script>
+</body>
+</html>
